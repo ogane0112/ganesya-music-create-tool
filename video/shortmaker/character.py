@@ -136,14 +136,14 @@ class BlockPerson:
             return (x, -math.sin(lean) * z, hip + math.cos(lean) * z)
 
         # 人形の正面は -Y。右手系で +X が人形の左
-        self._key(self.root, frame, (s.x, s.y, 0), (0, 0, rad(s.heading + 90)))
+        self._key(self.root, frame, (s.x, s.y, s.z), (0, 0, rad(s.heading + 90)))
         self._key(self.parts["torso"], frame, (0, 0, hip), (lean, 0, 0), (*torso[:2], up))
         self._key(self.parts["head"], frame, on_torso(0, up), (rad(s.pose["head_pitch"]), 0, 0), head)
         for side, sx in (("L", 1), ("R", -1)):
             x = sx * (torso[0] + arm[0]) / 2
             swing = -sx * s.leg * 0.85  # 同じ側の脚と逆に振る
             self._key(self.parts[f"arm_{side}"], frame, on_torso(x, up * 0.97),
-                      (-swing - rad(s.pose["arm_pitch"]), -sx * rad(s.pose["arm_out"]), 0), arm)
+                      (-swing - rad(s.pose["arm_pitch"]), -sx * rad(s.pose["arm_out"] + s.pose[f"arm_out_{side}"]), 0), arm)
             self._key(self.parts[f"leg_{side}"], frame, (sx * leg[0] * 0.56, 0, hip), (-sx * s.leg, 0, 0), leg)
         for name, socket in self.face_switch.items():
             socket.default_value = float(name == s.expression)

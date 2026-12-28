@@ -53,6 +53,16 @@ class MotionTest(unittest.TestCase):
         self.assertTrue(1.45 < tl.at(3.5).height < 2.0)
         self.assertAlmostEqual(tl.at(4.0).height, 2.0)
 
+    def test_jump_lands(self):
+        self.scene["cuts"][1]["actions"].append({"type": "jump", "character": "hero", "start": 0.0, "end": 1.0, "count": 2})
+        tl = self.hero()
+        self.assertGreater(tl.at(3.25).z, 0.2)
+        self.assertAlmostEqual(tl.at(3.5).z, 0)
+        self.assertEqual(tl.at(4.0).z, 0)
+
+    def test_one_minute_scene(self):
+        self.assertEqual(load(ROOT / "scene02.json")["total_frames"], 1800)
+
     def test_parts_add_up_to_height(self):
         for h in (0.8, 1.45, 2.2):
             p = proportions(h)

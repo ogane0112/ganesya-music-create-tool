@@ -14,6 +14,7 @@ ACTIONS = {
     "turn": ({"end", "to_deg"}, set()),
     "height": ({"end", "to"}, set()),
     "pose": ({"end", "to"}, set()),
+    "jump": ({"end"}, {"count"}),
     "expression": ({"to"}, set()),
     "place": ({"to"}, {"facing_deg"}),
 }
@@ -70,6 +71,8 @@ def _action(a, cut, characters, poses, where):
         _vec(a["to"], 2, where + ".to")
     if "step" in a:
         _num(a["step"], where + ".step", 0.05)
+    if "count" in a:
+        _need(type(a["count"]) is int and a["count"] > 0, where + ".count", "1以上の整数にしてください")
     for key in ("to_deg", "facing_deg"):
         if key in a:
             _num(a[key], f"{where}.{key}")

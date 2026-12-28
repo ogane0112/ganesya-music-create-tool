@@ -67,3 +67,6 @@ save("sad", cheeks + eyes(0.08, -0.03)
         (curve(R - 0.08, R + 0.09, lambda t: 0.585 - 0.42 * (t - R), 0.028), INK, 1),
         (curve(0.40, 0.60, lambda x: 0.21 - 6 * (x - 0.5) ** 2, 0.026), INK, 1),
         (ellipse(R + 0.055, 0.305, 0.026, 0.036), TEAR, 1)])
+save("surprised", cheeks + eyes(0.115, 0.01)
+     + [(curve(x - 0.07, x + 0.07, lambda t, x=x: 0.635 - 5 * (t - x) ** 2, 0.024), INK, 1) for x in (L, R)]
+     + [(ellipse(0.5, 0.2, 0.05, 0.068), INK, 1)])

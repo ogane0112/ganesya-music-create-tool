@@ -2,6 +2,7 @@
 """scene.json から縦型ショート動画を作る。
 
   python make_video.py stills          各カットの静止画を低解像度で書き出す(確認用)
+  python make_video.py draft           低解像度・コマ数1/3で全体の流れを見る下書き動画
   python make_video.py video           本描画してmp4にする(途中で止めても、もう一度実行すると続きから描く)
   python make_video.py blend           Blenderで開ける .blend を書き出す
 """
@@ -17,7 +18,8 @@ from shortmaker.config import SceneError, load
 HERE = Path(__file__).resolve().parent
 # GPUなしの描画(Mesa)は1枚ごとにメモリの区画が残り、約60枚でOSの上限に達して落ちる。
 # その前にBlenderのプロセスを作り直す
-BATCH = 30
+BATCH_SAMPLES = 240  # 枚数 x samples の目安(samples 8で30枚)
+DRAFT_STEP = 3
 
 
 def fingerprint(scene_path, scene):
@@ -29,35 +31,39 @@ def fingerprint(scene_path, scene):
     return h.hexdigest()
 
 
-def render_video(args, scene, out):
+def render_video(args, scene, out, draft):
     from shortmaker.render import encode
 
-    folder, total = out / "frames", scene["total_frames"]
+    folder, total = out / ("draft_frames" if draft else "frames"), scene["total_frames"]
+    step = DRAFT_STEP if draft else 1
+    batch = 50 if draft else max(1, min(50, BATCH_SAMPLES // scene["output"]["samples"]))
+    wanted = range(0, total, step)
     key, mark = fingerprint(args.scene, scene), folder / "key.txt"
     if folder.exists() and not (mark.exists() and mark.read_text() == key):
         shutil.rmtree(folder)
     folder.mkdir(parents=True, exist_ok=True)
     mark.write_text(key)
-    todo = [f for f in range(total) if not (folder / f"{f:05d}.png").exists()]
-    print(f"{total}枚のうち{len(todo)}枚を描画します", flush=True)
-    for i in range(0, len(todo), BATCH):
-        part = todo[i:i + BATCH]
+    todo = [f for f in wanted if not (folder / f"{f:05d}.png").exists()]
+    print(f"{len(wanted)}枚のうち{len(todo)}枚を描画します", flush=True)
+    for i in range(0, len(todo), batch):
+        part = todo[i:i + batch]
         code = subprocess.run([sys.executable, __file__, "_frames", "--scene", str(args.scene), "--out", str(args.out),
-                               "--frames", ",".join(map(str, part))]).returncode
+                               "--frames", ",".join(map(str, part)), *(["--draft"] if draft else [])]).returncode
         if code:
             sys.exit(f"描画が途中で止まりました(終了コード {code})。もう一度実行すると続きから描きます")
         print(f"合計 {i + len(part)}/{len(todo)}枚", flush=True)
-    target = out / f"{scene['name']}.mp4"
-    encode(folder, scene["output"]["fps"], target)
+    target = out / f"{scene['name']}{'_draft' if draft else ''}.mp4"
+    encode(folder, f'{scene["output"]["fps"]}/{step}', target)
     print(f"完成: {target}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stills", "video", "blend", "_frames"], metavar="stills|video|blend")
+    ap.add_argument("command", choices=["stills", "draft", "video", "blend", "_frames"], metavar="stills|draft|video|blend")
     ap.add_argument("--scene", type=Path, default=HERE / "scene.json")
     ap.add_argument("--out", type=Path, default=HERE / "out")
     ap.add_argument("--frames", help=argparse.SUPPRESS)
+    ap.add_argument("--draft", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     args.scene, args.out = args.scene.resolve(), args.out.resolve()
     try:
@@ -67,18 +73,20 @@ def main():
     out = args.out / scene["name"]
     out.mkdir(parents=True, exist_ok=True)
 
-    if args.command == "video":
-        return render_video(args, scene, out)
-    from shortmaker.render import Stage, contact_sheet
-    stage = Stage(scene)
+    if args.command in ("draft", "video"):
+        return render_video(args, scene, out, args.command == "draft")
+    from shortmaker.render import Stage, contact_sheet, still_frames
+    if args.command == "_frames":
+        numbers = [int(f) for f in args.frames.split(",")]
+        Stage(scene, set(numbers)).frames(out / ("draft_frames" if args.draft else "frames"), numbers, args.draft)
+        return
     if args.command == "stills":
+        stage = Stage(scene, {f for cut in scene["cuts"] for f in still_frames(cut)})
         sheet = out / "stills.png"
         contact_sheet(stage.stills(out / "stills"), sheet)
         print(f"確認用: {sheet}")
-    elif args.command == "_frames":
-        stage.frames(out / "frames", [int(f) for f in args.frames.split(",")])
     else:
-        stage.save_blend(out / f"{scene['name']}.blend")
+        Stage(scene).save_blend(out / f"{scene['name']}.blend")
 
 
 if __name__ == "__main__":

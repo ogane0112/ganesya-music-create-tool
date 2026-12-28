@@ -4,11 +4,17 @@ from dataclasses import dataclass, field
 
 from .character import proportions
 
-# 姿勢(度)。pitchは+で前に傾く。arm_outは腕を外へ開く角度
+# 姿勢(度)。pitchは+で前に傾く。arm_outは腕を外へ開く角度で、_L/_Rはその腕だけに足す分
+NEUTRAL = {"head_pitch": 0, "torso_pitch": 0, "arm_pitch": 0, "arm_out": 4, "arm_out_L": 0, "arm_out_R": 0}
 POSES = {
-    "neutral": {"head_pitch": 0, "torso_pitch": 0, "arm_pitch": 0, "arm_out": 4},
-    "sad": {"head_pitch": 17, "torso_pitch": 7, "arm_pitch": 5, "arm_out": 1},
-    "happy": {"head_pitch": -8, "torso_pitch": -3, "arm_pitch": -12, "arm_out": 28},
+    "neutral": NEUTRAL,
+    "sad": {**NEUTRAL, "head_pitch": 17, "torso_pitch": 7, "arm_pitch": 5, "arm_out": 1},
+    "happy": {**NEUTRAL, "head_pitch": -8, "torso_pitch": -3, "arm_pitch": -12, "arm_out": 28},
+    "cheer": {**NEUTRAL, "head_pitch": -10, "torso_pitch": -3, "arm_out": 150},
+    "wave": {**NEUTRAL, "head_pitch": -5, "arm_out_L": 135},
+    "wave_low": {**NEUTRAL, "head_pitch": -5, "arm_out_L": 100},
+    "look_up": {**NEUTRAL, "head_pitch": -24, "torso_pitch": -4},
+    "look_down": {**NEUTRAL, "head_pitch": 30, "torso_pitch": 12},
 }
 WALK_TURN_SEC = 0.25
 
@@ -23,6 +29,7 @@ class State:
     pose: dict = field(default_factory=dict)
     leg: float = 0.0  # 左脚の振り角(ラジアン、+で前)。右脚は逆
     breath: float = 0.0
+    z: float = 0.0  # ジャンプの高さ
 
 
 def smooth(u):
@@ -94,6 +101,9 @@ class Timeline:
                 s.height += (a["to"] - s.height) * smooth(u)
             elif kind == "expression":
                 s.expression = a["to"]
+            elif kind == "jump" and u < 1:
+                v = u * a.get("count", 1) % 1
+                s.z = 0.22 * s.height * 4 * v * (1 - v)
             elif kind == "pose":
                 s.pose = {k: v + (POSES[a["to"]][k] - v) * smooth(u) for k, v in s.pose.items()}
         if walk:

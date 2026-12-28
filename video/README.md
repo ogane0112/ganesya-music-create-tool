@@ -23,14 +23,15 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 
 ```sh
 .venv/bin/python make_video.py stills   # 1. 各カットの最初・中央・最後を低解像度で確認
-.venv/bin/python make_video.py video    # 2. 本描画
+.venv/bin/python make_video.py draft    # 2. 低解像度・コマ数1/3の下書き動画で流れを確認(任意)
+.venv/bin/python make_video.py video    # 3. 本描画
 .venv/bin/python make_video.py blend    # Blenderで開けるファイルを書き出す(任意)
 ```
 
 - 結果は `out/<name>/` に出る。`stills.png` は1行が1カットの一覧、`<name>.mp4` が完成品。
-- 別の場面を使うときは `--scene 別の.json`。
+- 別の場面を使うときは `--scene scene02.json` のように指定する(`scene02.json` は12カット・60秒の例)。
 - 本描画は途中で止めても、もう一度実行すれば続きから描く。`scene.json`、顔画像、コードを変えたときは最初から描き直す。
-- GPUのない4コアの環境で、静止画の確認は約20秒、本描画は1枚約8秒(5秒の動画で約20分)。
+- GPUのない4コアの環境で、静止画の確認は1カット約5秒、本描画は1枚約8秒(5秒の動画で約20分、60秒で約4時間)。下書きは1枚約1.5秒。
 
 ## scene.json
 
@@ -54,7 +55,8 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 | `walk` | `start` `end` `to:[x,y]`(`step` 歩幅は任意) | 歩いていき、足をそろえて止まる |
 | `turn` | `start` `end` `to_deg` | 向きを変える |
 | `expression` | `start` `to` | 顔を `faces` の画像に切り替える |
-| `pose` | `start` `end` `to` | 姿勢を `neutral` / `sad` / `happy` に変える |
+| `pose` | `start` `end` `to` | 姿勢を `neutral` `sad` `happy` `cheer`(両手上げ) `wave` `wave_low` `look_up` `look_down` に変える |
+| `jump` | `start` `end`(`count` 回数は任意) | その場で跳ねる |
 | `height` | `start` `end` `to` | 身長を変える |
 | `place` | `start` `to:[x,y]`(`facing_deg` は任意) | 瞬時に移動する |
 
@@ -72,7 +74,7 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 ### 顔の差し替え
 
 `assets/faces/` の透過PNG(正方形)を差し替えるか、`faces` に名前と画像を足す。画像は頭の正面いっぱいに貼られ、上の約3割は前髪に隠れる。
-標準の3枚は `assets/make_faces.py` で作っている。
+標準の4枚は `assets/make_faces.py` で作っている。
 
 ## コードの分担
 
