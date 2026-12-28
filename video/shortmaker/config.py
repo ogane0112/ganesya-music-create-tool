@@ -88,7 +88,7 @@ def _action(a, cut, characters, poses, where):
 def validate(s, base):
     from .motion import POSES
 
-    _keys(s, "scene", {"name", "output", "location", "characters", "cuts"}, {"preview"})
+    _keys(s, "scene", {"name", "output", "location", "characters", "cuts"}, {"preview", "bgm", "subtitle_style"})
     _need(isinstance(s["name"], str) and re.fullmatch(r"[\w-]+", s["name"]), "name", "文字・数字・_・- だけで書いてください")
     _keys(s["output"], "output", {"width", "height", "fps"}, {"samples"})
     for k in ("width", "height", "fps"):
@@ -101,6 +101,18 @@ def validate(s, base):
     _num(p.setdefault("scale", 0.25), "preview.scale", 0.05, 1)
     for where, v in (("output.samples", s["output"]["samples"]), ("preview.samples", p.setdefault("samples", 4))):
         _need(type(v) is int and v > 0, where, "1以上の整数にしてください")
+
+    if "bgm" in s:
+        b = s["bgm"]
+        _keys(b, "bgm", {"file"}, {"skip", "volume", "fade_out"})
+        _need(isinstance(b["file"], str) and (base / b["file"]).is_file(), "bgm.file", f"音声 {b['file']!r} が見つかりません")
+        _num(b.setdefault("skip", 0), "bgm.skip", 0)
+        _num(b.setdefault("volume", 1), "bgm.volume", 0, 2)
+        _num(b.setdefault("fade_out", 1), "bgm.fade_out", 0.01)
+    st = s.setdefault("subtitle_style", {})
+    _keys(st, "subtitle_style", (), {"size", "y"})
+    _num(st.setdefault("size", 0.125), "subtitle_style.size", 0.02, 0.3)
+    _num(st.setdefault("y", 0.77), "subtitle_style.y", 0, 1)
 
     loc = s["location"]
     _keys(loc, "location", {"type"}, {"seed", "house"})
@@ -133,7 +145,7 @@ def validate(s, base):
     ids = set()
     for i, cut in enumerate(s["cuts"]):
         w = f"cuts[{i}]"
-        _keys(cut, w, {"id", "duration", "camera"}, {"actions"})
+        _keys(cut, w, {"id", "duration", "camera"}, {"actions", "subtitles"})
         _need(isinstance(cut["id"], str) and re.fullmatch(r"[\w-]+", cut["id"]), w + ".id", "文字・数字・_・- だけで書いてください")
         _need(cut["id"] not in ids, w + ".id", "ほかのカットと同じidです")
         ids.add(cut["id"])
@@ -157,6 +169,14 @@ def validate(s, base):
             if "lens" in cc:
                 _num(cc["lens"], ww + ".lens", 5, 500)
         _need(isinstance(cut.setdefault("actions", []), list), w + ".actions", "[ ] の形で書いてください")
+        _need(isinstance(cut.setdefault("subtitles", []), list), w + ".subtitles", "[ ] の形で書いてください")
+        for j, t in enumerate(cut["subtitles"]):
+            ww = f"{w}.subtitles[{j}]"
+            _keys(t, ww, {"start", "end", "text"})
+            _num(t["start"], ww + ".start", 0, cut["duration"])
+            _num(t["end"], ww + ".end", None, cut["duration"])
+            _need(t["end"] > t["start"], ww, "end は start より後にしてください")
+            _need(isinstance(t["text"], str) and t["text"] and not set(t["text"]) & set("{}\\"), ww + ".text", "文字を書いてください({ } \\ は使えません)")
         for j, a in enumerate(cut["actions"]):
             _action(a, cut, chars, POSES, f"{w}.actions[{j}]")
 
@@ -178,6 +198,8 @@ def load(path):
         cut["frames"] = round(t * fps) - cut["frame_start"]
         cut["start"] = cut["frame_start"] / fps
     s["total_frames"] = round(t * fps)
+    if "bgm" in s:
+        s["bgm"]["file"] = str(path.parent / s["bgm"]["file"])
     for c in s["characters"].values():
         c["faces"] = {k: str(path.parent / v) for k, v in c["faces"].items()}
     return s

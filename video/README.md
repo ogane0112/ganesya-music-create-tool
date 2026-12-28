@@ -1,7 +1,7 @@
 # 縦型ショート動画ツール
 
 `scene.json` に場面を書くと、Blender(bpy)を画面なしで動かして 1080x1920 / 30fps の mp4 を作る。
-音声と字幕はまだない(次の段階)。
+BGMと字幕も付けられる。
 
 ## 準備
 
@@ -30,7 +30,8 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 
 - 結果は `out/<name>/` に出る。`stills.png` は1行が1カットの一覧、`<name>.mp4` が完成品。
 - 別の場面を使うときは `--scene scene02.json` のように指定する(`scene02.json` は12カット・60秒の例)。
-- 本描画は途中で止めても、もう一度実行すれば続きから描く。`scene.json`、顔画像、コードを変えたときは最初から描き直す。
+- 本描画は途中で止めても、もう一度実行すれば続きから描く。絵に関わる指定、顔画像、コードを変えたときは最初から描き直す。
+- 字幕とBGMだけを変えたときは描き直さず、仕上げだけをやり直す(60秒の動画で約1分半)。
 - GPUのない4コアの環境での目安: 静止画の確認は12カットで約30秒、本描画はカメラ固定のカットで動きのあるコマが約2秒、止まっているコマが約0.3秒。カメラが `to` で動くカットは毎コマ全画面を描くので約4秒。
 
 ### 速く描くには
@@ -49,6 +50,8 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 | `output` | 解像度、fps、`samples`(増やすとなめらかだが遅い) |
 | `preview` | 確認用静止画の縮小率 `scale` と `samples` |
 | `location` | `type` は `meadow`。`seed` で草と雲の配置が変わる。`house` は省略可 |
+| `bgm` | 省略可。音声 `file`、頭を飛ばす秒数 `skip`、`volume`、終わりの `fade_out` 秒 |
+| `subtitle_style` | 省略可。字幕の大きさ `size`(画面の幅に対する割合)と縦の位置 `y`(0=上、1=下) |
 | `characters` | 名前ごとの身長 `height`(0.5〜4)、初期位置、向き、色、表情画像 `faces` |
 | `cuts` | 上から順につながる。`duration` は秒 |
 
@@ -70,6 +73,14 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 
 ```json
 { "type": "height", "character": "hero", "start": 0.5, "end": 1.5, "to": 2.0 }
+```
+
+### subtitles
+
+カットごとに書く。時間はそのカットの頭からの秒。改行は `\n`。
+
+```json
+"subtitles": [{ "start": 0.6, "end": 3, "text": "いい天気!" }]
 ```
 
 ### camera
@@ -98,6 +109,12 @@ apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
 | `shortmaker/location.py` | 地面、家、空、光 |
 | `shortmaker/camera.py` | カットごとのカメラ |
 | `shortmaker/materials.py` | 色と顔テクスチャ |
-| `shortmaker/render.py` | EEVEE設定、描画、mp4への結合 |
+| `shortmaker/render.py` | EEVEE設定、描画 |
+| `shortmaker/finish.py` | 字幕とBGMを付けてmp4にする |
 
 テスト: `python3 -m unittest discover -s tests`(bpy不要)
+
+## 素材
+
+- 字幕のフォント: M PLUS Rounded 1c ExtraBold(SIL Open Font License、`assets/fonts/OFL.txt`)
+- `assets/audio/scene02_bgm.m4a`: がねしゃ作曲ツールで作ったオリジナル曲「大きくなりたい(1分動画BGM)」

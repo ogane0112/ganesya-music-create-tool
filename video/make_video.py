@@ -3,11 +3,12 @@
 
   python make_video.py stills          各カットの静止画を低解像度で書き出す(確認用)
   python make_video.py draft           低解像度・コマ数1/3で全体の流れを見る下書き動画
-  python make_video.py video           本描画してmp4にする(途中で止めても、もう一度実行すると続きから描く)
+  python make_video.py video           本描画(字幕と音つき)してmp4にする(途中で止めても、もう一度実行すると続きから描く)
   python make_video.py blend           Blenderで開ける .blend を書き出す
 """
 import argparse
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -22,22 +23,26 @@ BATCH = 150
 DRAFT_STEP = 3
 
 
-def fingerprint(scene_path, scene):
-    """場面・画像・コードのどれかが変わったら、描きかけのフレームを使い回さないための印。"""
-    h = hashlib.sha256()
+def fingerprint(scene):
+    """絵に関わる場面・画像・コードのどれかが変わったら、描いたフレームを使い回さないための印。
+    音と字幕は仕上げで付けるので含めない(変えても描き直さない)。"""
+    picture = {k: v for k, v in scene.items() if k not in ("bgm", "subtitle_style")}
+    picture["cuts"] = [{k: v for k, v in cut.items() if k != "subtitles"} for cut in scene["cuts"]]
+    h = hashlib.sha256(json.dumps(picture, sort_keys=True).encode())
     faces = [Path(f) for c in scene["characters"].values() for f in c["faces"].values()]
-    for p in [scene_path, *faces, *sorted((HERE / "shortmaker").glob("*.py"))]:
+    code = [p for p in sorted((HERE / "shortmaker").glob("*.py")) if p.name not in ("config.py", "finish.py")]
+    for p in [*faces, *code]:
         h.update(p.read_bytes())
     return h.hexdigest()
 
 
 def render_video(args, scene, out, draft):
-    from shortmaker.render import encode
+    from shortmaker.finish import encode
 
     folder, total = out / ("draft_frames" if draft else "frames"), scene["total_frames"]
     step = DRAFT_STEP if draft else 1
     wanted = range(0, total, step)
-    key, mark = fingerprint(args.scene, scene), folder / "key.txt"
+    key, mark = fingerprint(scene), folder / "key.txt"
     if folder.exists() and not (mark.exists() and mark.read_text() == key):
         shutil.rmtree(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -59,7 +64,7 @@ def render_video(args, scene, out, draft):
         done += len(part)
         print(f"合計 {done}/{len(todo)}枚", flush=True)
     target = out / f"{scene['name']}{'_draft' if draft else ''}.mp4"
-    encode(folder, f'{scene["output"]["fps"]}/{step}', target)
+    encode(folder, f'{scene["output"]["fps"]}/{step}', scene, target)
     print(f"完成: {target}")
 
 

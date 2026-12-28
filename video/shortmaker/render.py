@@ -1,4 +1,4 @@
-"""場面の組み立て、EEVEEの設定、静止画と連番画像の描画、mp4への結合。"""
+"""場面の組み立て、EEVEEの設定、静止画と連番画像の描画。"""
 import subprocess
 import tempfile
 from pathlib import Path
@@ -166,10 +166,3 @@ def contact_sheet(paths, target):
     joined = "".join(f"[{i}]" for i in range(len(paths)))
     _ffmpeg(*inputs, "-filter_complex", f"{joined}concat=n={len(paths)}:v=1,tile=3x{len(paths) // 3}:padding=6",
             "-frames:v", 1, target)
-
-
-def encode(folder: Path, fps, target):
-    # 音声と字幕は次の段階でここに足す
-    _ffmpeg("-framerate", fps, "-pattern_type", "glob", "-i", folder / "[0-9]*.png",
-            "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", 17, "-preset", "slow",
-            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", target)

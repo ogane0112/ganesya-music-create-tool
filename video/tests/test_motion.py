@@ -70,6 +70,16 @@ class MotionTest(unittest.TestCase):
 
 
 class ConfigTest(unittest.TestCase):
+    def test_sound_and_subtitles_do_not_redraw(self):
+        from make_video import fingerprint
+        scene = load(ROOT / "scene02.json")
+        before = fingerprint(scene)
+        scene["bgm"]["volume"] = 0.5
+        scene["cuts"][0]["subtitles"][0]["text"] = "別の字幕"
+        self.assertEqual(fingerprint(scene), before)
+        scene["characters"]["hero"]["height"] = 1.0
+        self.assertNotEqual(fingerprint(scene), before)
+
     def test_mistakes_are_reported(self):
         raw = json.loads((ROOT / "scene.json").read_text(encoding="utf-8"))
         for change in (
@@ -78,6 +88,8 @@ class ConfigTest(unittest.TestCase):
             lambda s: s["cuts"][0]["actions"][0].update(character="nobody"),
             lambda s: s["characters"]["hero"].update(hight=2),
             lambda s: s["cuts"][0]["camera"].pop("look_at"),
+            lambda s: s.update(bgm={"file": "nai.wav"}),
+            lambda s: s["cuts"][0].update(subtitles=[{"start": 2, "end": 1, "text": "x"}]),
         ):
             s = copy.deepcopy(raw)
             change(s)
