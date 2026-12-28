@@ -8,12 +8,16 @@
 import argparse
 import hashlib
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 from shortmaker.config import SceneError, load
 
 HERE = Path(__file__).resolve().parent
+# GPUなしの描画(Mesa)は1枚ごとにメモリの区画が残り、約60枚でOSの上限に達して落ちる。
+# その前にBlenderのプロセスを作り直す
+BATCH = 30
 
 
 def fingerprint(scene_path, scene):
@@ -26,7 +30,7 @@ def fingerprint(scene_path, scene):
 
 
 def render_video(args, scene, out):
-    from shortmaker.render import Stage, encode
+    from shortmaker.render import encode
 
     folder, total = out / "frames", scene["total_frames"]
     key, mark = fingerprint(args.scene, scene), folder / "key.txt"
@@ -36,8 +40,13 @@ def render_video(args, scene, out):
     mark.write_text(key)
     todo = [f for f in range(total) if not (folder / f"{f:05d}.png").exists()]
     print(f"{total}枚のうち{len(todo)}枚を描画します", flush=True)
-    if todo:
-        Stage(scene).frames(folder, todo)
+    for i in range(0, len(todo), BATCH):
+        part = todo[i:i + BATCH]
+        code = subprocess.run([sys.executable, __file__, "_frames", "--scene", str(args.scene), "--out", str(args.out),
+                               "--frames", ",".join(map(str, part))]).returncode
+        if code:
+            sys.exit(f"描画が途中で止まりました(終了コード {code})。もう一度実行すると続きから描きます")
+        print(f"合計 {i + len(part)}/{len(todo)}枚", flush=True)
     target = out / f"{scene['name']}.mp4"
     encode(folder, scene["output"]["fps"], target)
     print(f"完成: {target}")
@@ -45,9 +54,10 @@ def render_video(args, scene, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stills", "video", "blend"])
+    ap.add_argument("command", choices=["stills", "video", "blend", "_frames"], metavar="stills|video|blend")
     ap.add_argument("--scene", type=Path, default=HERE / "scene.json")
     ap.add_argument("--out", type=Path, default=HERE / "out")
+    ap.add_argument("--frames", help=argparse.SUPPRESS)
     args = ap.parse_args()
     args.scene, args.out = args.scene.resolve(), args.out.resolve()
     try:
@@ -65,6 +75,8 @@ def main():
         sheet = out / "stills.png"
         contact_sheet(stage.stills(out / "stills"), sheet)
         print(f"確認用: {sheet}")
+    elif args.command == "_frames":
+        stage.frames(out / "frames", [int(f) for f in args.frames.split(",")])
     else:
         stage.save_blend(out / f"{scene['name']}.blend")
 
