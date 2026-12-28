@@ -16,9 +16,9 @@ from pathlib import Path
 from shortmaker.config import SceneError, load
 
 HERE = Path(__file__).resolve().parent
-# GPUなしの描画(Mesa)は1枚ごとにメモリの区画が残り、約60枚でOSの上限に達して落ちる。
+# GPUなしの描画(Mesa)は1枚ごとにメモリの区画が約300残り、OSの上限(65530)に達すると落ちる。
 # その前にBlenderのプロセスを作り直す
-BATCH_SAMPLES = 240  # 枚数 x samples の目安(samples 8で30枚)
+BATCH = 150
 DRAFT_STEP = 3
 
 
@@ -36,7 +36,6 @@ def render_video(args, scene, out, draft):
 
     folder, total = out / ("draft_frames" if draft else "frames"), scene["total_frames"]
     step = DRAFT_STEP if draft else 1
-    batch = 50 if draft else max(1, min(50, BATCH_SAMPLES // scene["output"]["samples"]))
     wanted = range(0, total, step)
     key, mark = fingerprint(args.scene, scene), folder / "key.txt"
     if folder.exists() and not (mark.exists() and mark.read_text() == key):
@@ -45,13 +44,20 @@ def render_video(args, scene, out, draft):
     mark.write_text(key)
     todo = [f for f in wanted if not (folder / f"{f:05d}.png").exists()]
     print(f"{len(wanted)}枚のうち{len(todo)}枚を描画します", flush=True)
-    for i in range(0, len(todo), batch):
-        part = todo[i:i + batch]
+    # カットの最初は必ず全画面を描くので、カットの境目で区切ると無駄が少ない
+    parts = []
+    for cut in scene["cuts"]:
+        end = cut["frame_start"] + cut["frames"]
+        mine = [f for f in todo if cut["frame_start"] <= f < end]
+        parts += [mine[i:i + BATCH] for i in range(0, len(mine), BATCH)]
+    done = 0
+    for part in parts:
         code = subprocess.run([sys.executable, __file__, "_frames", "--scene", str(args.scene), "--out", str(args.out),
                                "--frames", ",".join(map(str, part)), *(["--draft"] if draft else [])]).returncode
         if code:
             sys.exit(f"描画が途中で止まりました(終了コード {code})。もう一度実行すると続きから描きます")
-        print(f"合計 {i + len(part)}/{len(todo)}枚", flush=True)
+        done += len(part)
+        print(f"合計 {done}/{len(todo)}枚", flush=True)
     target = out / f"{scene['name']}{'_draft' if draft else ''}.mp4"
     encode(folder, f'{scene["output"]["fps"]}/{step}', target)
     print(f"完成: {target}")

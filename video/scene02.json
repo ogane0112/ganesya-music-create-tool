@@ -1,6 +1,6 @@
 {
   "name": "scene02",
-  "output": {"width": 1080, "height": 1920, "fps": 30, "samples": 8},
+  "output": {"width": 1080, "height": 1920, "fps": 30, "samples": 4},
   "preview": {"scale": 0.25, "samples": 4},
   "location": {"type": "meadow", "seed": 7, "house": {"position": [-2.3, 6.2], "rotation_deg": 24, "wall": "#F3E3C3", "roof": "#B5523B"}},
   "characters": {
@@ -10,7 +10,7 @@
   "cuts": [
     {
       "id": "01_intro", "duration": 5,
-      "camera": {"lens": 38, "position": [0.2, -4.8, 1.1], "look_at": [0, 0, 0.95], "to": {"position": [0.1, -3.6, 0.9], "look_at": [0, 0, 0.65]}},
+      "camera": {"lens": 38, "position": [0.2, -4.8, 1.1], "look_at": [0, 0, 0.95], "zoom": {"from": 1, "to": 1.25, "center": [0.5, 0.65]}},
       "actions": [
         {"type": "walk", "character": "hero", "start": 0, "end": 2.6, "to": [0, 0]},
         {"type": "turn", "character": "hero", "start": 2.5, "end": 3.0, "to_deg": 270},
@@ -19,7 +19,7 @@
     },
     {
       "id": "02_hello", "duration": 4,
-      "camera": {"lens": 45, "position": [0.3, -2.6, 0.75], "look_at": [0, 0, 0.6], "to": {"position": [0.15, -2.3, 0.7]}},
+      "camera": {"lens": 45, "position": [0.3, -2.6, 0.75], "look_at": [0, 0, 0.6], "zoom": {"from": 1, "to": 1.1, "center": [0.5, 0.5]}},
       "actions": [
         {"type": "pose", "character": "hero", "start": 0.4, "end": 0.75, "to": "wave"},
         {"type": "pose", "character": "hero", "start": 0.8, "end": 1.05, "to": "wave_low"},
@@ -35,7 +35,7 @@
     },
     {
       "id": "03_friend", "duration": 6,
-      "camera": {"lens": 33, "position": [-0.4, -4.8, 1.1], "look_at": [-0.4, 0, 0.95], "to": {"position": [-0.45, -4.3, 1.0]}},
+      "camera": {"lens": 33, "position": [-0.4, -4.8, 1.1], "look_at": [-0.4, 0, 0.95], "zoom": {"from": 1, "to": 1.12, "center": [0.45, 0.6]}},
       "actions": [
         {"type": "walk", "character": "friend", "start": 0, "end": 3.4, "to": [-0.95, 0]},
         {"type": "turn", "character": "hero", "start": 0.9, "end": 1.4, "to_deg": 212},
@@ -47,7 +47,7 @@
     },
     {
       "id": "04_compare", "duration": 4,
-      "camera": {"lens": 35, "position": [-0.45, -3.7, 0.55], "look_at": [-0.45, 0, 0.95], "to": {"position": [-0.45, -3.3, 0.5]}},
+      "camera": {"lens": 35, "position": [-0.45, -3.7, 0.55], "look_at": [-0.45, 0, 0.95], "zoom": {"from": 1, "to": 1.12, "center": [0.5, 0.6]}},
       "actions": [
         {"type": "pose", "character": "friend", "start": 0.2, "end": 0.5, "to": "neutral"},
         {"type": "pose", "character": "friend", "start": 0.6, "end": 0.95, "to": "wave"},
@@ -63,7 +63,7 @@
     },
     {
       "id": "05_small", "duration": 4,
-      "camera": {"lens": 50, "position": [0.3, -2.3, 0.75], "look_at": [0, 0, 0.62], "to": {"position": [0.15, -1.8, 0.7]}},
+      "camera": {"lens": 50, "position": [0.3, -2.3, 0.75], "look_at": [0, 0, 0.62], "zoom": {"from": 1, "to": 1.2, "center": [0.5, 0.55]}},
       "actions": [
         {"type": "turn", "character": "hero", "start": 0.2, "end": 0.8, "to_deg": 270},
         {"type": "pose", "character": "hero", "start": 0.4, "end": 1.0, "to": "neutral"},
@@ -74,7 +74,7 @@
     },
     {
       "id": "06_wish", "duration": 5,
-      "camera": {"lens": 38, "position": [0.1, -4.3, 0.7], "look_at": [-0.4, 0, 0.9]},
+      "camera": {"lens": 38, "position": [0.1, -4.3, 0.7], "look_at": [-0.4, 0, 0.9], "zoom": {"from": 1, "to": 1.1, "center": [0.6, 0.65]}},
       "actions": [
         {"type": "pose", "character": "hero", "start": 0.2, "end": 0.7, "to": "cheer"},
         {"type": "expression", "character": "hero", "start": 0.4, "to": "normal"},
@@ -85,7 +85,7 @@
     },
     {
       "id": "07_grow", "duration": 6,
-      "camera": {"lens": 33, "position": [-0.35, -4.6, 0.8], "look_at": [-0.35, 0, 0.9], "to": {"position": [-0.35, -5.2, 1.0], "look_at": [-0.35, 0, 1.2]}},
+      "camera": {"lens": 33, "position": [-0.35, -5.2, 1.0], "look_at": [-0.35, 0, 1.2], "zoom": {"from": 1.2, "to": 1, "center": [0.5, 0.7]}},
       "actions": [
         {"type": "pose", "character": "hero", "start": 0, "end": 0.4, "to": "neutral"},
         {"type": "height", "character": "hero", "start": 0.8, "end": 2.2, "to": 1.35},
@@ -99,7 +99,7 @@
     },
     {
       "id": "08_too_big", "duration": 5,
-      "camera": {"lens": 28, "position": [-0.7, -6, 0.5], "look_at": [-0.5, 0, 1.4], "to": {"position": [-0.8, -7, 0.45], "look_at": [-0.6, 0, 2.0]}},
+      "camera": {"lens": 28, "position": [-0.8, -7, 0.45], "look_at": [-0.6, 0, 2.0], "zoom": {"from": 1.25, "to": 1, "center": [0.55, 0.8]}},
       "actions": [
         {"type": "height", "character": "hero", "start": 0.3, "end": 3.4, "to": 4.0},
         {"type": "expression", "character": "hero", "start": 1.4, "to": "surprised"},
@@ -110,7 +110,7 @@
     },
     {
       "id": "09_far_away", "duration": 5,
-      "camera": {"lens": 32, "position": [-3.3, -3.2, 0.6], "look_at": [-0.8, 0, 2.2], "to": {"position": [-3.5, -3.5, 0.7]}},
+      "camera": {"lens": 32, "position": [-3.5, -3.5, 0.7], "look_at": [-0.8, 0, 2.2], "zoom": {"from": 1.08, "to": 1, "center": [0.5, 0.5]}},
       "actions": [
         {"type": "turn", "character": "hero", "start": 0.3, "end": 1.2, "to_deg": 195},
         {"type": "pose", "character": "hero", "start": 0.8, "end": 1.8, "to": "look_down"},
@@ -119,7 +119,7 @@
     },
     {
       "id": "10_lonely", "duration": 4,
-      "camera": {"lens": 45, "position": [-0.6, -4.3, 2.9], "look_at": [0, 0, 3.2], "to": {"position": [-0.4, -3.6, 2.8]}},
+      "camera": {"lens": 45, "position": [-0.6, -4.3, 2.9], "look_at": [0, 0, 3.2], "zoom": {"from": 1, "to": 1.15, "center": [0.5, 0.35]}},
       "actions": [
         {"type": "turn", "character": "hero", "start": 0.1, "end": 1, "to_deg": 262},
         {"type": "pose", "character": "hero", "start": 0.2, "end": 1.2, "to": "sad"}
@@ -127,7 +127,7 @@
     },
     {
       "id": "11_back", "duration": 6,
-      "camera": {"lens": 28, "position": [-0.8, -7, 0.5], "look_at": [-0.7, 0, 1.9], "to": {"position": [-1.0, -5.2, 0.8], "look_at": [-1.0, 0, 0.95]}},
+      "camera": {"lens": 28, "position": [-0.8, -7, 0.5], "look_at": [-0.7, 0, 1.9], "zoom": {"from": 1, "to": 1.3, "center": [0.45, 0.9]}},
       "actions": [
         {"type": "height", "character": "hero", "start": 0.8, "end": 3.8, "to": 0.9},
         {"type": "pose", "character": "hero", "start": 3.4, "end": 4.2, "to": "neutral"},
@@ -140,7 +140,7 @@
     },
     {
       "id": "12_together", "duration": 6,
-      "camera": {"lens": 35, "position": [-0.45, -4.6, 0.9], "look_at": [-0.45, 0, 0.95], "to": {"position": [-0.45, -3.9, 0.8]}},
+      "camera": {"lens": 35, "position": [-0.45, -4.6, 0.9], "look_at": [-0.45, 0, 0.95], "zoom": {"from": 1, "to": 1.15, "center": [0.5, 0.65]}},
       "actions": [
         {"type": "walk", "character": "friend", "start": 0, "end": 1.4, "to": [-0.9, 0]},
         {"type": "turn", "character": "friend", "start": 1.4, "end": 1.9, "to_deg": 270},

@@ -130,7 +130,7 @@ class BlockPerson:
         # 傾いた脚の角が地面に潜らない腰の高さ
         hip = leg[2] * math.cos(s.leg) + leg[1] / 2 * abs(math.sin(s.leg))
         lean = rad(s.pose["torso_pitch"]) + abs(s.leg) * 0.06
-        up = torso[2] * (1 + 0.006 * s.breath)
+        up = torso[2]
 
         def on_torso(x, z):  # 胴の傾きに乗った位置
             return (x, -math.sin(lean) * z, hip + math.cos(lean) * z)

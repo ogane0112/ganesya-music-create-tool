@@ -13,9 +13,20 @@ def _point(p, states):
     return Vector(p)
 
 
+def zoom_box(cut, u, width, height):
+    """描いた絵から切り出す範囲(左,上,右,下)。centerは拡大しても動かない点(左上が0,0)。"""
+    z = cut["camera"]["zoom"]
+    scale = z["from"] + (z["to"] - z["from"]) * smooth(u)
+    w, h = width / scale, height / scale
+    x, y = z["center"][0] * (width - w), z["center"][1] * (height - h)
+    return x, y, x + w, y + h
+
+
 class CutCamera:
     def __init__(self, cut):
         self.spec = cut["camera"]
+        moves = [self.spec["position"], self.spec["look_at"]]
+        self.still = not self.spec["to"] and not any(isinstance(p, dict) for p in moves)
         self.obj = bpy.data.objects.new(f"cam_{cut['id']}", bpy.data.cameras.new(cut["id"]))
         self.obj.data.sensor_fit = "VERTICAL"  # 縦長なので上下の画角をlensで決める
         self.obj.data.sensor_height = 36

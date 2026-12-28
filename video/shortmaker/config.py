@@ -139,10 +139,17 @@ def validate(s, base):
         ids.add(cut["id"])
         _num(cut["duration"], w + ".duration", 1 / s["output"]["fps"])
         cam = cut["camera"]
-        _keys(cam, w + ".camera", {"position", "look_at"}, {"lens", "to"})
+        _keys(cam, w + ".camera", {"position", "look_at"}, {"lens", "to", "zoom"})
         cam.setdefault("lens", 50)
         cam.setdefault("to", {})
         _keys(cam["to"], w + ".camera.to", (), {"position", "look_at", "lens"})
+        z = cam.setdefault("zoom", {})
+        _keys(z, w + ".camera.zoom", (), {"from", "to", "center"})
+        for k in ("from", "to"):
+            _num(z.setdefault(k, 1), f"{w}.camera.zoom.{k}", 1, 3)
+        _vec(z.setdefault("center", [0.5, 0.5]), 2, w + ".camera.zoom.center")
+        for v in z["center"]:
+            _num(v, w + ".camera.zoom.center", 0, 1)
         for ww, cc in ((w + ".camera", cam), (w + ".camera.to", cam["to"])):
             for k in ("position", "look_at"):
                 if k in cc:

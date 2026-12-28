@@ -1,6 +1,6 @@
 {
   "name": "scene01",
-  "output": { "width": 1080, "height": 1920, "fps": 30, "samples": 8 },
+  "output": { "width": 1080, "height": 1920, "fps": 30, "samples": 4 },
   "preview": { "scale": 0.25, "samples": 4 },
 
   "location": {

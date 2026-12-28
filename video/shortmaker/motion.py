@@ -28,7 +28,6 @@ class State:
     expression: str
     pose: dict = field(default_factory=dict)
     leg: float = 0.0  # 左脚の振り角(ラジアン、+で前)。右脚は逆
-    breath: float = 0.0
     z: float = 0.0  # ジャンプの高さ
 
 
@@ -113,5 +112,4 @@ class Timeline:
             want = a.get("step", 0.85 * proportions(c["height"])["leg"][2])
             step = total / max(1, round(total / want))
             s.leg = math.asin(max(-0.9, min(0.9, foot_offset(total * done, step) / leg)))
-        s.breath = math.sin(t * 2 * math.pi / 2.4)
         return s

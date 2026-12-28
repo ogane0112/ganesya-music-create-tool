@@ -99,6 +99,7 @@ def _sky_and_sun():
     world = bpy.data.worlds.new("sky")
     bpy.context.scene.world = world
     world.use_nodes = True
+    world.probe_resolution = "128"  # 既定の1024は毎フレーム計算し直されて重い。空は単純なので十分
     tree = world.node_tree
     bg = next(n for n in tree.nodes if n.type == "BACKGROUND")
     coord, sep = tree.nodes.new("ShaderNodeTexCoord"), tree.nodes.new("ShaderNodeSeparateXYZ")
