@@ -14,3 +14,7 @@ npm run check   # 型チェック(JSDoc)+テスト
 ```
 
 アプリ本体は外部ライブラリを使わない(バニラJS+JSDoc、Web Audio API直接)。開発用の道具だけ入れている。
+
+## 動画ツール
+
+縦型ショート動画を作る独立したツール(Python + Blender)は [video/](video/README.md) にある。

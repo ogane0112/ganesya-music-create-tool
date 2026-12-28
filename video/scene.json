@@ -1,0 +1,60 @@
+{
+  "name": "scene01",
+  "output": { "width": 1080, "height": 1920, "fps": 30, "samples": 8 },
+  "preview": { "scale": 0.25, "samples": 4 },
+
+  "location": {
+    "type": "meadow",
+    "seed": 7,
+    "house": { "position": [-2.3, 6.2], "rotation_deg": 24, "wall": "#F3E3C3", "roof": "#B5523B" }
+  },
+
+  "characters": {
+    "hero": {
+      "height": 1.45,
+      "position": [2.5, 1.6],
+      "facing_deg": 225,
+      "expression": "normal",
+      "colors": {
+        "skin": "#F2C6A0", "hair": "#2F6F73", "scarf": "#E8604C",
+        "top": "#F0B73F", "bottom": "#34436B", "shoes": "#7A4631"
+      },
+      "faces": {
+        "normal": "assets/faces/normal.png",
+        "smile": "assets/faces/smile.png",
+        "sad": "assets/faces/sad.png"
+      }
+    }
+  },
+
+  "cuts": [
+    {
+      "id": "01_walk",
+      "duration": 3.0,
+      "camera": {
+        "lens": 38,
+        "position": [0.3, -5.6, 1.35],
+        "look_at": [0.1, 0.0, 1.25],
+        "to": { "position": [0.2, -4.3, 1.2], "look_at": [0.0, 0.0, 1.0] }
+      },
+      "actions": [
+        { "type": "walk", "character": "hero", "start": 0.0, "end": 2.4, "to": [0.0, 0.0] },
+        { "type": "turn", "character": "hero", "start": 2.3, "end": 2.75, "to_deg": 270 }
+      ]
+    },
+    {
+      "id": "02_sad",
+      "duration": 2.0,
+      "camera": {
+        "lens": 50,
+        "position": { "character": "hero", "offset": [0.45, -2.5, 1.12] },
+        "look_at": { "character": "hero", "offset": [0.0, 0.0, 1.08] },
+        "to": { "position": { "character": "hero", "offset": [0.3, -2.1, 1.05] } }
+      },
+      "actions": [
+        { "type": "expression", "character": "hero", "start": 0.6, "to": "sad" },
+        { "type": "pose", "character": "hero", "start": 0.5, "end": 1.2, "to": "sad" }
+      ]
+    }
+  ]
+}
